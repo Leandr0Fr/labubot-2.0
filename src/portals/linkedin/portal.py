@@ -8,6 +8,7 @@ from src.config.settings import settings
 from src.driver.http import Driver
 from src.exceptions.exceptions import LabubotError
 from src.portals.linkedin.constants import (
+    JOB_POSTING_URL,
     JOBS_PER_PAGE,
     PAUSE,
     RETRIES,
@@ -16,8 +17,10 @@ from src.portals.linkedin.constants import (
 from src.portals.linkedin.html_extractor import (
     extract_description,
     extract_job_cards,
+    extract_offer,
     extract_post,
 )
+from src.schemas.job import Offer
 
 
 logger = logging.getLogger(__name__)
@@ -77,6 +80,24 @@ class LinkedIn:
         if not offer_html:
             return ""
         return extract_description(offer_html)
+
+    def offer(self, job_id: str) -> Offer | None:
+        """
+        Trae una oferta por su id, con la misma url que le da `search()`.
+        Args:
+            job_id: El número del final de la url de la oferta.
+        Returns:
+            Offer | None: Título, url y descripción. None si la oferta ya no
+            existe o LinkedIn no la pudo servir.
+        """
+        try:
+            posting_html = self._get(JOB_POSTING_URL.format(job_id=job_id), "la ficha")
+        except LabubotError as error:
+            logger.warning(f"Sin ficha de la oferta {job_id}: {error}")
+            return None
+        if not posting_html:
+            return None
+        return extract_offer(posting_html)
 
     def post(self, url: str) -> str:
         """

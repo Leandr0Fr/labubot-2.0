@@ -12,7 +12,10 @@ from src.portals.linkedin.constants import (
     SEL_JOB_TITLE,
     SEL_JOB_LINK,
     SEL_JSON_LD,
+    SEL_POSTING_LINK,
+    SEL_POSTING_TITLE,
 )
+from src.schemas.job import Offer
 
 
 def extract_job_cards(html: str) -> dict[str, str]:
@@ -52,6 +55,20 @@ def extract_description(html: str) -> str:
     description_container = soup.select_one(SEL_DESCRIPTION)
     description = description_container.get_text(separator="\n", strip=True)
     return f"Ubicación: {location}\n{description}"
+
+
+def extract_offer(html: str) -> Offer:
+    """
+    Extrae título, url y descripción de la ficha de una oferta.
+    Args:
+        html: Ficha devuelta por jobs-guest/jobs/api/jobPosting/{id}.
+    Returns:
+        Offer: La oferta, con la url sin query, igual a la del listado.
+    """
+    soup = BeautifulSoup(html, "html.parser")
+    title = soup.select_one(SEL_POSTING_TITLE).get_text(strip=True)
+    url = soup.select_one(SEL_POSTING_LINK).get("href").split("?")[0]
+    return Offer(title=title, description=extract_description(html), url=url)
 
 
 def extract_post(html: str) -> str:

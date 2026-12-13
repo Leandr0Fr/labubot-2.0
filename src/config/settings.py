@@ -21,6 +21,8 @@ class Settings(BaseSettings):
     WEBHOOK_SECRET: Secreto que Telegram manda en cada update; vacío = rechaza todo.
     DB_PATH: Archivo SQLite que comparten la api y el worker.
     LOG_LEVEL: Nivel mínimo que se loguea (DEBUG suma cada término y oferta).
+    LINKEDIN_LI_AT: Cookie `li_at` de la cuenta de LinkedIn con la que busca LinkedInSession.
+    LINKEDIN_JSESSIONID: Cookie `JSESSIONID` de esa sesión, sin comillas ("ajax:...").
     """
 
     location: str = "Argentina"
@@ -32,6 +34,8 @@ class Settings(BaseSettings):
     webhook_secret: str = ""
     db_path: str = "labubot.db"
     log_level: str = "INFO"
+    linkedin_li_at: str = ""
+    linkedin_jsessionid: str = ""
 
     model_config = SettingsConfigDict(env_file=".env")
 

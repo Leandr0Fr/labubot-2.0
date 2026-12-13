@@ -29,6 +29,7 @@ from src.portals.himalayas import Himalayas
 from src.portals.indeed import Indeed
 from src.portals.jobicy import Jobicy
 from src.portals.linkedin import LinkedIn
+from src.portals.linkedinsession import LinkedInSession
 from src.portals.randstad import Randstad
 from src.portals.telegramchannels import TelegramChannels
 from src.portals.weworkremotely import WeWorkRemotely
@@ -80,6 +81,7 @@ def main(chat_id: int | None = None) -> None:
 
         portals: dict[str, Any] = {
             "LinkedIn": LinkedIn(driver),
+            "LinkedInSession": LinkedInSession(driver),
             "Computrabajo": Computrabajo(driver),
             "GetOnBoard": GetOnBoard(driver),
             "Himalayas": Himalayas(driver),
