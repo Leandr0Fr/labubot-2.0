@@ -165,7 +165,13 @@ def _run_user(
             reader = HUB_ORIGINS.get(urlsplit(url).netloc, HUB)
         cached = cache.get(url)
         if cached is None or cached["portal"] == HUB:
-            offer["description"] = portals[reader].description(url)
+            try:
+                offer["description"] = portals[reader].description(url)
+            except Exception:
+                # Sin guardarla en la caché: la corrida siguiente la vuelve a pedir.
+                logger.exception(f"{reader} falló al leer {url}")
+                no_description += 1
+                continue
             if not offer["description"] and reader != listing["portal"]:
                 reader = HUB
                 offer["description"] = portals[HUB].description(url)
@@ -220,6 +226,7 @@ def _search_terms(
     """
     Junta las ofertas de las palabras de un usuario, con la que trajo cada una.
 
+    Si un portal falla, se loguea y la corrida sigue sin sus ofertas.
     Los portales sin búsqueda son de tecnología: solo van para quien los sumó.
     Traen todo lo reciente y la palabra sale del título.
     Args:
@@ -239,7 +246,11 @@ def _search_terms(
         for term in terms:
             key = (name, term)
             if key not in searches:
-                searches[key] = portal.search(term)
+                try:
+                    searches[key] = portal.search(term)
+                except Exception:
+                    logger.exception(f"{name} falló buscando '{term}'")
+                    searches[key] = {}
                 logger.debug(f"{name} '{term}': {len(searches[key])} ofertas")
             for url, title in searches[key].items():
                 if url not in listings:
@@ -250,7 +261,11 @@ def _search_terms(
     for name in WITHOUT_SEARCH:
         key = (name, "")
         if key not in searches:
-            searches[key] = portals[name].search()
+            try:
+                searches[key] = portals[name].search()
+            except Exception:
+                logger.exception(f"{name} falló buscando")
+                searches[key] = {}
             logger.debug(f"{name}: {len(searches[key])} ofertas")
         for url, title in searches[key].items():
             if url not in listings:
